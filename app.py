@@ -92,17 +92,17 @@ def init_db():
     for loc, dept, cat, sub in metadata:
         loc = normalize(loc)
     if loc not in loc_map:
-        cur.execute("INSERT INTO location (name, description) VALUES (?,?)", (loc, f"{loc} location"))
+        cur.execute("INSERT OR IGNORE INTO location (name, description) VALUES (?,?)", (loc, f"{loc} location"))
         loc_map[loc] = cur.lastrowid
         dkey = (loc, dept)
     if dkey not in dept_map:
-        cur.execute("INSERT INTO department (location_id, name, description) VALUES (?,?,?)", (loc_map[loc], dept, f"{dept} dept"))
+        cur.execute("INSERT OR IGNORE INTO department (location_id, name, description) VALUES (?,?,?)", (loc_map[loc], dept, f"{dept} dept"))
         dept_map[dkey] = cur.lastrowid
         ckey = (loc, dept, cat)
     if ckey not in cat_map:
-        cur.execute("INSERT INTO category (department_id, name, description) VALUES (?,?,?)", (dept_map[dkey], cat, f"{cat} cat"))
+        cur.execute("INSERT OR IGNORE INTO category (department_id, name, description) VALUES (?,?,?)", (dept_map[dkey], cat, f"{cat} cat"))
         cat_map[ckey] = cur.lastrowid
-        cur.execute("INSERT INTO subcategory (category_id, name, description) VALUES (?,?,?)", (cat_map[ckey], sub, f"{sub} subcat"))
+        cur.execute("INSERT OR IGNORE INTO subcategory (category_id, name, description) VALUES (?,?,?)", (cat_map[ckey], sub, f"{sub} subcat"))
     skus = [
         (1,"SKUDESC1","Perimeter","Bakery","Bakery Bread","Bagels"),
         (2,"SKUDESC2","Perimeter","Deli and Foodservice","Self Service Deli Cold","Beverages"),
@@ -144,7 +144,7 @@ def create_location():
     d = request.json
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("INSERT INTO location (name, description) VALUES (?,?)", (normalize(d.get("name")), d.get("description","")))
+    cur.execute("INSERT OR IGNORE INTO location (name, description) VALUES (?,?)", (normalize(d.get("name")), d.get("description","")))
     conn.commit()
     nid = cur.lastrowid
     conn.close()
@@ -175,7 +175,7 @@ def departments(location_id):
         return jsonify(data)
     d = request.json
     cur = conn.cursor()
-    cur.execute("INSERT INTO department (location_id, name, description) VALUES (?,?,?)", (location_id, d.get("name"), d.get("description","")))
+    cur.execute("INSERT OR IGNORE INTO department (location_id, name, description) VALUES (?,?,?)", (location_id, d.get("name"), d.get("description","")))
     conn.commit(); nid = cur.lastrowid; conn.close()
     return jsonify({"id": nid}), 201
 
@@ -204,7 +204,7 @@ def categories(location_id, department_id):
         return jsonify(data)
     d = request.json
     cur = conn.cursor()
-    cur.execute("INSERT INTO category (department_id, name, description) VALUES (?,?,?)", (department_id, d.get("name"), d.get("description","")))
+    cur.execute("INSERT OR IGNORE INTO category (department_id, name, description) VALUES (?,?,?)", (department_id, d.get("name"), d.get("description","")))
     conn.commit(); nid = cur.lastrowid; conn.close()
     return jsonify({"id": nid}), 201
 
@@ -233,7 +233,7 @@ def subcategories(location_id, department_id, category_id):
         return jsonify(data)
     d = request.json
     cur = conn.cursor()
-    cur.execute("INSERT INTO subcategory (category_id, name, description) VALUES (?,?,?)", (category_id, d.get("name"), d.get("description","")))
+    cur.execute("INSERT OR IGNORE INTO subcategory (category_id, name, description) VALUES (?,?,?)", (category_id, d.get("name"), d.get("description","")))
     conn.commit(); nid = cur.lastrowid; conn.close()
     return jsonify({"id": nid}), 201
 
