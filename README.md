@@ -4,7 +4,9 @@ Flask + SQLite APIs for Q1, Q2, Q3
 
 ## How to Run
 pip install -r requirements.txt
+
 python app.py
+
 Open: http://127.0.0.1:5000/api/v1/location
 
 ## APIs
